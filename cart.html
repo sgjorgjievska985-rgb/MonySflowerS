@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кошничка - Mony's Flowers</title>
+    <!-- Bootstrap CDN & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Navbar -->
+   <nav class="navbar navbar-expand-lg navbar-dark mb-4" style="background-color: #198754;">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
+            <i class="bi bi-flower2 fs-4"></i>
+            <span>Mony's Flowers</span>
+        </a>
+        <a href="index.html" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i>
+            <span>Назад кон продавницата</span>
+        </a>
+    </div>
+</nav>
+
+    <div class="container py-3" style="max-width: 800px;">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h2 class="fw-bold m-0"><i class="bi bi-cart3 text-primary"></i> Твојата кошничка</h2>
+            <span class="badge bg-secondary fs-6" id="items-count">0 артикли</span>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-body p-4">
+                <div id="cart-items">
+                    <!-- Производите се вчитуваат овде -->
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-5 text-muted">Вкупно за плаќање:</span>
+                    <h3 class="fw-bold text-success m-0"><span id="total-price">0</span> ден.</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Податоци за достава -->
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold text-success mb-3">
+                    <i class="bi bi-truck"></i> Податоци за достава
+                </h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="customerName" class="form-label fw-semibold">Име и презиме *</label>
+                        <input type="text" id="customerName" class="form-control" placeholder="На пр. Ана Стојанова" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="customerPhone" class="form-label fw-semibold">Телефонски број *</label>
+                        <input type="tel" id="customerPhone" class="form-control" placeholder="На пр. 070 123 456" required>
+                    </div>
+                    <div class="col-md-8">
+                        <label for="customerStreet" class="form-label fw-semibold">Улица и број *</label>
+                        <input type="text" id="customerStreet" class="form-control" placeholder="На пр. ул. Партизанска бр. 15" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="customerCity" class="form-label fw-semibold">Град *</label>
+                        <input type="text" id="customerCity" class="form-control" placeholder="На пр. Битола" required>
+                    </div>
+                    <div class="col-12">
+                        <label for="orderNote" class="form-label fw-semibold">Забелешка (опционално)</label>
+                        <textarea id="orderNote" class="form-control" rows="2" placeholder="Порака за букетот или време за достава..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <a href="index.html" class="btn btn-outline-secondary">
+                <i class="bi bi-bag"></i> Продолжи со купување
+            </a>
+            <button type="button" class="btn btn-success btn-lg px-4 shadow-sm" onclick="checkout()">
+                <i class="bi bi-check-lg"></i> Креирај нарачка
+            </button>
+        </div>
+    </div>
+
+   <script>
+    // Вчитување на производите во кошничката
+    function loadCart() {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const container = document.getElementById('cart-items');
+        const itemsCountEl = document.getElementById('items-count');
+        let total = 0;
+        let totalItems = 0;
+
+        if (cart.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="bi bi-cart-x text-muted display-4"></i>
+                    <p class="text-muted mt-3 fs-5">Кошничката е празна.</p>
+                </div>
+            `;
+            document.getElementById('total-price').innerText = 0;
+            itemsCountEl.innerText = '0 артикли';
+            return;
+        }
+
+        container.innerHTML = cart.map((item, index) => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            totalItems += item.quantity;
+
+            return `
+                <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary-subtle text-primary p-3 rounded-circle me-3">
+                            <i class="bi bi-flower1 fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">${item.name}</h5>
+                            <span class="text-muted">${item.price} ден. × ${item.quantity}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="fw-bold fs-5 text-dark">${itemTotal} ден.</span>
+                        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="removeItem(${index})">
+                            <i class="bi bi-trash"></i> Отстрани
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('total-price').innerText = total;
+        itemsCountEl.innerText = `${totalItems} артикли`;
+    }
+
+    // Отстранување производ од кошничката
+    function removeItem(index) {
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        cart.splice(index, 1);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        loadCart();
+    }
+
+    // Автоматско пополнување на име ако корисникот е најавен
+    function prefillCustomerInfo() {
+        const loggedUser = JSON.parse(localStorage.getItem('user'));
+        const nameInput = document.getElementById('customerName');
+        if (loggedUser && nameInput && !nameInput.value) {
+            nameInput.value = loggedUser.name || loggedUser.username || '';
+        }
+    }
+
+    // Креирање на нарачката кон бекендот
+    async function checkout() {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        if (cart.length === 0) {
+            alert('Кошничката е празна!');
+            return;
+        }
+
+        const fullName = document.getElementById('customerName')?.value.trim() || '';
+        const phone = document.getElementById('customerPhone')?.value.trim() || '';
+        const street = document.getElementById('customerStreet')?.value.trim() || '';
+        const city = document.getElementById('customerCity')?.value.trim() || '';
+        const note = document.getElementById('orderNote')?.value.trim() || '';
+
+        if (!fullName || !phone || !street || !city) {
+            alert('Ве молиме пополнете ги сите задолжителни полиња: Име и презиме, Телефонски број, Улица и број и Град.');
+            return;
+        }
+
+        try {
+            const loggedUser = JSON.parse(localStorage.getItem('user'));
+            let validUserId = loggedUser?._id || loggedUser?.id || null;
+
+            if (!validUserId) {
+                const userRes = await fetch('http://localhost:5000/api/users');
+                const users = await userRes.json();
+
+                if (!users || users.length === 0) {
+                    alert('Базата е празна! Прво креирајте корисници преку Swagger (/db).');
+                    return;
+                }
+                validUserId = users[0]._id;
+            }
+
+            const totalPrice = cart.reduce(
+                (sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1),
+                0
+            );
+
+            const fullAddress = `${street}, ${city}`;
+
+            const orderData = {
+                user: validUserId,
+                customerName: fullName,
+                phone: phone,
+                address: fullAddress,
+                street: street,
+                city: city,
+                note: note,
+                customer: {
+                    fullName,
+                    phone,
+                    address: fullAddress,
+                    street,
+                    city,
+                    note
+                },
+                products: cart.map(item => ({
+                    product: item._id || '66c9a3c00000000000000001',
+                    name: item.name,
+                    price: Number(item.price),
+                    quantity: Number(item.quantity) || 1
+                })),
+                totalPrice: totalPrice
+            };
+
+            const response = await fetch('http://localhost:5000/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+
+            if (response.ok) {
+                alert('Нарачката е успешно направена!');
+                localStorage.removeItem('cart');
+                window.location.href = 'index.html';
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                alert('Грешка при креирање на нарачката: ' + (errorData.error || 'Проверете ги податоците'));
+            }
+        } catch (error) {
+            alert('Грешка со серверот: ' + error.message);
+        }
+    }
+
+    // Иницијално вчитување
+    prefillCustomerInfo();
+    loadCart();
+</script>
+
+</body>
+</html>

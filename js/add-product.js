@@ -1,40 +1,56 @@
-// Се зема формата за додавање од HTML
-const addProductForm = document.getElementById('add-product-form');
+// 1. Провери дали има најавен корисник во localStorage
+const currentUser = JSON.parse(localStorage.getItem('user'));
 
-if (addProductForm) {
-    addProductForm.addEventListener('submit', async (e) => {
-        e.preventDefault(); // Го спречува превчитувањето на страницата
-
-        // Се земаат вредностите од полињата во формата
-        const newProduct = {
-            name: document.getElementById('name').value,
-            category: document.getElementById('category').value,
-            price: Number(document.getElementById('price').value),
-            stock: Number(document.getElementById('stock').value),
-            description: document.getElementById('description').value,
-            imageUrl: document.getElementById('imageUrl').value
-        };
-
-        try {
-            // Твојот fetch повик овде:
-            const response = await fetch('/api/products', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(newProduct)
-            });
-
-            if (response.ok) {
-                const data = await response.json();
-                console.log('Успешно зачувано во MongoDB:', data);
-                alert('Производот е успешно додаден!');
-                window.location.href = 'index.html'; // Пренасочување кон почетната
-            } else {
-                alert('Грешка при додавање на производот.');
-            }
-        } catch (err) {
-            console.error('Грешка:', err);
-        }
-    });
+// 2. Ако нема корисник ИЛИ корисникот НЕ Е 'admin', пренасочи го назад на login.html
+if (!currentUser || currentUser.role !== 'admin') {
+    alert('Немате дозвола за пристап! Мора да бидете најавени како Администратор.');
+    window.location.href = 'login.html';
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('addProductForm');
+    const alertMessage = document.getElementById('alertMessage');
+    const currentUser = JSON.parse(localStorage.getItem('user'));
+
+    if (form) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const price = Number(document.getElementById('productPrice').value);
+            const stock = Number(document.getElementById('productStock').value);
+            const imageUrl = document.getElementById('productImage').value;
+            const description = document.getElementById('productDescription').value;
+
+            try {
+                const response = await fetch('/api/flowers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, category, price, stock, imageUrl, description })
+                });
+
+                const data = await response.json();
+                alertMessage.classList.remove('d-none', 'alert-danger', 'alert-success');
+
+                if (response.ok) {
+                    alertMessage.classList.add('alert-success');
+                    alertMessage.innerText = 'Производот е успешно зачуван!';
+                    form.reset();
+                } else {
+                    alertMessage.classList.add('alert-danger');
+                    alertMessage.innerText = data.error || 'Грешка при зачувување.';
+                }
+            } catch (err) {
+                alertMessage.classList.remove('d-none', 'alert-success');
+                alertMessage.classList.add('alert-danger');
+                alertMessage.innerText = 'Грешка при поврзување со серверот.';
+            }
+        });
+    }
+
+    if (!currentUser || currentUser.role !== 'admin') {
+    alert('Немате дозвола за пристап! Мора да бидете најавени како Администратор.');
+    window.location.href = 'login.html';
+}
+});

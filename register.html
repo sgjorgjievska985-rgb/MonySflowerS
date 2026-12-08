@@ -9,6 +9,7 @@
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
 
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-success">
         <div class="container">
             <a class="navbar-header text-white fw-bold fs-3 text-decoration-none" href="index.html">
@@ -17,42 +18,130 @@
         </div>
     </nav>
 
-    <main class="container my-5">
+    <!-- Main Content -->
+    <main class="container my-auto py-4">
         <div class="row justify-content-center">
-            <div class="col-md-6">
+            <div class="col-md-5">
                 <div class="card shadow-sm border-0 p-4">
-                    <h3 class="text-center text-success fw-bold mb-4">Креирај Нов Профил</h3>
-                    <form>
+                    <h3 class="text-center text-success fw-bold mb-4">Регистрација</h3>
+                    
+                    <!-- Alert message container -->
+                    <div id="alertMessage" class="alert d-none" role="alert"></div>
+
+                    <form id="registerForm">
                         <div class="mb-3">
-                            <label class="form-label">Целосно Име</label>
-                            <input type="text" class="form-control" placeholder="Петар Петровски" required>
+                            <label for="name" class="form-label">Име и презиме</label>
+                            <input type="text" id="name" class="form-control" placeholder="Внесете име" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Е-пошта</label>
-                            <input type="email" class="form-control" placeholder="example@mail.com" required>
+                            <label for="email" class="form-label">Е-пошта</label>
+                            <input type="email" id="email" class="form-control" placeholder="example@mail.com" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Лозинка</label>
-                            <input type="password" class="form-control" placeholder="******" required>
+                            <label for="password" class="form-label">Лозинка</label>
+                            <input type="password" id="password" class="form-control" placeholder="******" required>
                         </div>
+
+                        <!-- Избор на улога -->
                         <div class="mb-3">
-                            <label class="form-label">Улога во системот (Затворен сет опции)</label>
-                            <select class="form-select" required>
-                                <option value="client" selected>Клиент / Купувач</option>
-                                <option value="employee">Вработен / Аранжер</option>
+                            <label for="role" class="form-label">Улога</label>
+                            <select id="role" class="form-select" required>
+                                <option value="user">Обичен корисник</option>
                                 <option value="admin">Администратор</option>
                             </select>
                         </div>
-                        <button type="button" class="btn btn-success w-100 mb-3">Регистрирај се</button>
-                        <p class="text-center small mb-0">Веќе имате профил? <a href="login.html">Најавете се</a></p>
+
+                        <!-- Тајен код за админ (скриен додека не се избере Администратор) -->
+                        <div class="mb-3 d-none" id="adminCodeContainer">
+                            <label for="adminCode" class="form-label text-danger fw-bold">Тајен код за Администратор *</label>
+                            <input type="password" id="adminCode" class="form-control" placeholder="Внесете го тајниот код">
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 mb-3">Регистрирај се</button>
+                        <p class="text-center small mb-0">Веќе имате профил? <a href="login.html" class="text-success fw-bold">Најавете се тука</a></p>
                     </form>
                 </div>
             </div>
         </div>
     </main>
 
+    <!-- Footer -->
     <footer class="bg-dark text-white py-3 mt-auto text-center">
         <p class="mb-0">&copy; 2026 Mony's Flowers</p>
     </footer>
+
+    <script>
+        // При промена на улогата, прикажи или сокриј го полето за таен код
+        document.getElementById('role').addEventListener('change', function() {
+            const adminCodeContainer = document.getElementById('adminCodeContainer');
+            if (this.value === 'admin') {
+                adminCodeContainer.classList.remove('d-none');
+            } else {
+                adminCodeContainer.classList.add('d-none');
+                document.getElementById('adminCode').value = '';
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            const alertMessage = document.getElementById('alertMessage');
+
+            // Проверка на тајниот код ако се избира улога "admin"
+            if (role === 'admin') {
+                const adminCode = document.getElementById('adminCode').value;
+                const TAJNI_KOD = 'mony123'; // Ова е тајниот код што ти го задаваш!
+
+                if (adminCode !== TAJNI_KOD) {
+                    alertMessage.classList.remove('d-none', 'alert-success');
+                    alertMessage.classList.add('alert-danger');
+                    alertMessage.innerText = 'Погрешен тајен код за администратор!';
+                    return; // Го прекинува процесот ако кодот не е точен
+                }
+            }
+
+            try {
+                const response = await fetch('http://localhost:5000/api/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, password, role })
+                });
+
+                const data = await response.json();
+
+                alertMessage.classList.remove('d-none', 'alert-danger', 'alert-success');
+
+                if (response.ok) {
+                    alertMessage.classList.add('alert-success');
+                    alertMessage.innerText = 'Успешна регистрација! Ве пренасочуваме...';
+                    
+                    localStorage.setItem('user', JSON.stringify({
+                        name: name,
+                        email: email,
+                        role: role
+                    }));
+
+                    document.getElementById('registerForm').reset();
+
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                } else {
+                    alertMessage.classList.add('alert-danger');
+                    alertMessage.innerText = data.error || 'Грешка при регистрација.';
+                }
+            } catch (error) {
+                alertMessage.classList.remove('d-none', 'alert-success');
+                alertMessage.classList.add('alert-danger');
+                alertMessage.innerText = 'Грешка при поврзување со серверот.';
+            }
+        });
+    </script>
 </body>
 </html>

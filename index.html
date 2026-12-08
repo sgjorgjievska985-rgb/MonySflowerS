@@ -12,38 +12,52 @@
 
     <!-- Навбар -->
    <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
-        <div class="container">
-            <a class="navbar-header text-white fw-bold fs-3 text-decoration-none" href="index.html">
-                <i class="bi bi-flower1"></i> Mony's Flowers
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto align-items-lg-center">
-                    <li class="nav-item">
-                        <a class="nav-link active fw-semibold" href="index.html">Почетна</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="add-product.html">Додади производ (Админ)</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="login.html"><i class="bi bi-box-arrow-in-right"></i> Најава</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="register.html">Регистрација</a>
-                    </li>
-                    <li class="nav-item ms-lg-2">
-                        <a class="btn btn-outline-light position-relative" href="#">
-                            <i class="bi bi-cart3"></i> Кошничка
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">2</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+    <div class="container">
+        <a class="navbar-header text-white fw-bold fs-3 text-decoration-none" href="index.html">
+            <i class="bi bi-flower1"></i> Mony's Flowers
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center" id="dynamicNavbar">
+                <li class="nav-item">
+                    <a class="nav-link active fw-semibold" href="index.html">Почетна</a>
+                </li>
 
+                <!-- Само за АДМИНИСТРАТОР -->
+                <li class="nav-item d-none" id="adminAddProductItem">
+                    <a class="nav-link text-warning fw-semibold" href="add-product.html">Додади производ (Админ)</a>
+                </li>
+
+                <!-- Кога никој НЕ е најавен -->
+                <li class="nav-item" id="loginNavItem">
+                    <a class="nav-link" href="login.html"><i class="bi bi-box-arrow-in-right"></i> Најава</a>
+                </li>
+                <li class="nav-item" id="registerNavItem">
+                    <a class="nav-link" href="register.html">Регистрација</a>
+                </li>
+
+                <!-- Кога НЕКОЈ е најавен -->
+                <li class="nav-item d-none" id="userGreetingItem">
+                    <span class="nav-link text-white fw-semibold" id="navbarUserName"></span>
+                </li>
+                <li class="nav-item d-none" id="logoutNavItem">
+                    <button type="button" class="btn btn-outline-light btn-sm ms-lg-2" onclick="logoutUser()">Одјави се</button>
+                </li>
+
+                <!-- Кошничка (се крие за админ, се прикажува за корисник/гостин) -->
+                <li class="nav-item ms-lg-2" id="cartNavItem">
+                    <a class="btn btn-outline-light position-relative" href="cart.html">
+                        <i class="bi bi-cart3"></i> Кошничка
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-count">0</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+    
         <!-- Херо Банер -->
     <header class="bg-white py-5 border-bottom mb-4 text-center">
         <div class="container">
@@ -52,38 +66,38 @@
         </div>
     </header>
 
-     <!-- Главна содржина -->
+    <!-- Главна содржина -->
     <div class="container my-5">
         <h2 class="text-center mb-4 text-success fw-bold">Нашите Производи</h2>
 
             <!-- Пребарување и Филтрирање -->
-        <div class="card shadow-sm p-3 mb-4 bg-white rounded">
-            <form class="row g-3">
-                <div class="col-md-6">
-                    <div class="input-group">
-                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                        <input type="text" class="form-control" placeholder="Пребарај цвеќе по име...">
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <select class="form-select">
-                        <option value="">Сите категории</option>
-                        <option value="lalinja">Лалиња</option>
-                        <option value="svadbeni">Свадбени аранжмани</option>
-                        <option value="saksiski">Саксискo цвеќe</option>
-                        <option value="rozi">Рози</option>
-                        <option value="proletni">Пролетна Колекција</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <button type="button" id="searchBtn" class="btn btn-success">Пребарај</button>
-                </div>
-            </form>
+       <div class="card shadow-sm p-3 mb-4 bg-white rounded">
+    <form class="row g-3" id="filterForm">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" id="searchInput" class="form-control" placeholder="Пребарај цвеќе по име...">
+            </div>
         </div>
+        <div class="col-md-4">
+            <select id="categoryFilter" class="form-select">
+                <option value="">Сите категории</option>
+                <option value="lalinja">Лалиња</option>
+                <option value="svadbeni">Свадбени аранжмани</option>
+                <option value="saksiski">Саксискo цвеќe</option>
+                <option value="rozi">Рози</option>
+                <option value="proletni">Пролетна Колекција</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="button" id="searchBtn" class="btn btn-success w-100">Пребарај</button>
+        </div>
+    </form>
+</div>
         
         <!-- КЛУЧНО: Само ЕДЕН <div class="row"> за СИТЕ картички -->
-        <div class="row">
-            
+        <div class="row" id="products-container">
+
             <!-- Производ 1: Розово Лале -->
             <div class="col-md-4 mb-4">
                 <div class="card h-100 shadow-sm border-0">
@@ -97,7 +111,10 @@
                         <p class="card-text text-muted flex-grow-1">Елегантен букет од лалиња за специјални пригоди.</p>
                         <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
                             <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#detailsModal" onclick="showDetails('Розово Лале', 'Лалиња', '1.500 ден.', 'Елегантен букет од лалиња за специјални пригоди.', 'https://images.unsplash.com/photo-1561181286-d3fee7d55364')">Детали</button>
-                            <a href="edit-product.html" class="btn btn-outline-warning">✏️ Измени</a>
+                            <button class="btn btn-primary btn-sm" onclick="addToCart('Розово Лале', 1500)">
+                            🛒 Додај
+                            </button>   
+                            <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
                         </div>
                     </div>
                 </div>
@@ -116,7 +133,10 @@
                         <p class="card-text text-muted flex-grow-1">Шарен букет од свежи пролетни лалиња во повеќе бои.</p>
                         <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
                             <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#detailsModal" onclick="showDetails('Пролетни Лалиња', 'Пролетна Колекција', '1.200 ден.', 'Шарен букет од свежи пролетни лалиња во повеќе бои.', 'https://images.unsplash.com/photo-1520763185298-1b434c919102')">Детали</button>
-                            <a href="edit-product.html" class="btn btn-outline-warning">✏️ Измени</a>
+                            <button class="btn btn-primary btn-sm" onclick="addToCart('Пролетни Лалиња', 1200)">
+                            🛒 Додај
+                            </button> 
+                            <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
                         </div>
                     </div>
                 </div>
@@ -135,36 +155,41 @@
                         <p class="card-text text-muted flex-grow-1">Прекрасна орхидеја во саксија, совршен подарок за дом или канцеларија.</p>
                         <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
                             <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#detailsModal" onclick="showDetails('Орхидеја', 'Саксиско Цвеќе', '1.800 ден.', 'Прекрасна орхидеја во саксија, совршен подарок за дом или канцеларија.', 'https://images.unsplash.com/photo-1525310072745-f49212b5ac6d')">Детали</button>
-                            <a href="edit-product.html" class="btn btn-outline-warning">✏️ Измени</a>
+                             <button class="btn btn-primary btn-sm" onclick="addToCart('Орхидеја', 1800)">
+                            🛒 Додај
+                            </button> 
+                            <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Производ 4: Мирисни Бели Лилии -->
-             <div class="col-md-4 mb-4">
-    <div class="card h-100 shadow-sm border-0">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/b/b7/Lilium_longiflorum.jpg" class="card-img-top" style="height: 180px; object-fit: cover;" alt="Мирисни Бели Лилии">
-        <div class="card-body d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="badge bg-primary">Пролетна Колекција</span>
-                <h5 class="text-success fw-bold mb-0">1.600 ден.</h5>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b7/Lilium_longiflorum.jpg" class="card-img-top" style="height: 180px; object-fit: cover;" alt="Мирисни Бели Лилии">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-primary">Пролетна Колекција</span>
+                            <h5 class="text-success fw-bold mb-0">1.600 ден.</h5>
+                        </div>
+                        <h4 class="card-title fw-bold">Мирисни Бели Лилии</h4>
+                        <p class="card-text text-muted flex-grow-1">Прекрасен букет од свежи бели лилии со интензивен и пријатен мирис.</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                            <button class="btn btn-outline-success" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#detailsModal" 
+                                    onclick="showDetails('Мирисни Бели Лилии', 'Пролетна Колекција', '1.600 ден.', 'Прекрасен букет од свежи бели лилии со интензивен и пријатен мирис.', 'https://upload.wikimedia.org/wikipedia/commons/b/b7/Lilium_longiflorum.jpg')">
+                                Детали
+                            </button>
+                             <button class="btn btn-primary btn-sm" onclick="addToCart('Мирисни Бели Лилии', 1600)">
+                            🛒 Додај
+                            </button> 
+                            <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <h4 class="card-title fw-bold">Мирисни Бели Лилии</h4>
-            <p class="card-text text-muted flex-grow-1">Прекрасен букет од свежи бели лилии со интензивен и пријатен мирис.</p>
-            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-                <button class="btn btn-outline-success" 
-                        data-bs-toggle="modal" 
-                        data-bs-target="#detailsModal" 
-                        onclick="showDetails('Мирисни Бели Лилии', 'Пролетна Колекција', '1.600 ден.', 'Прекрасен букет од свежи бели лилии со интензивен и пријатен мирис.', 'https://upload.wikimedia.org/wikipedia/commons/b/b7/Lilium_longiflorum.jpg')">
-                    Детали
-                </button>
-                <a href="edit-product.html" class="btn btn-outline-warning">✏️ Измени</a>
-            </div>
-        </div>
-    </div>
-</div>
-          
 
             <!-- Производ 5: Златни Сончогледи -->
             <div class="col-md-4 mb-4">
@@ -179,7 +204,10 @@
                         <p class="card-text text-muted flex-grow-1">Весел и светол аранжман од свежи сончогледи кои внесуваат сонце во секој дом.</p>
                         <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
                             <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#detailsModal" onclick="showDetails('Златни Сончогледи', 'Саксиско Цвеќе', '1.100 ден.', 'Весел и светол аранжман од свежи сончогледи кои внесуваат сонце во секој дом.', 'https://images.unsplash.com/photo-1597848212624-a19eb35e2651')">Детали</button>
-                            <a href="edit-product.html" class="btn btn-outline-warning">✏️ Измени</a>
+                            <button class="btn btn-primary btn-sm" onclick="addToCart('Златни Сончогледи', 1100)">
+                            🛒 Додај
+                            </button> 
+                            <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
                         </div>
                     </div>
                 </div>
@@ -203,39 +231,225 @@
                                     onclick="showDetails('Нежни Розови Божури', 'Свадбени аранжмани', '2.100 ден.', 'Резервиран за посебни моменти — раскошен букет од романтични розови божури.', 'https://images.unsplash.com/photo-1563241527-3004b7be0ffd')">
                                 Детали
                             </button>
-                            <a href="edit-product.html" class="btn btn-outline-warning">✏️ Измени</a>
+                            <button class="btn btn-primary btn-sm" onclick="addToCart('Нежни Розови Божури', 2100)">
+                            🛒 Додај
+                            </button> 
+                            <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
                         </div>
                     </div>
                 </div>
             </div>
 
-        </div> <!-- Крај на <div class="row"> -->
-    </div>
-
-
-    <!-- Bootstrap Modal за Детали -->
-    <div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-success text-white">
-                    <h5 class="modal-title"><i class="bi bi-info-circle"></i> Детали за производ</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body text-center p-4">
-                    <img id="detailsModalImage" src="" class="img-fluid rounded mb-3 shadow-sm" style="max-height: 220px; width: 100%; object-fit: cover;">
-                    <h3 id="detailsModalName" class="fw-bold text-success mb-1"></h3>
-                    <span id="detailsModalCategory" class="badge bg-danger mb-3"></span>
-                    <h4 id="detailsModalPrice" class="text-primary fw-bold mb-3"></h4>
-                    <p id="detailsModalDescription" class="text-muted border-top pt-3"></p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Затвори</button>
-                </div>
+         <!-- Производ 7: Црвени Кралски Рози -->
+<div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+        <img src="https://images.pexels.com/photos/56866/garden-rose-red-pink-56866.jpeg?auto=compress&cs=tinysrgb&w=800"
+             class="card-img-top w-100"
+             style="height: 220px; object-fit: cover; object-position: center;"
+             alt="Црвени Кралски Рози">
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-danger">Рози</span>
+                <h5 class="text-success fw-bold mb-0">2.400 ден.</h5>
+            </div>
+            <h4 class="card-title fw-bold">Црвени Кралски Рози</h4>
+            <p class="card-text text-muted flex-grow-1">Класичен луксузен букет од свежи црвени рози за незаборавни романтични моменти.</p>
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                <button type="button"
+                        class="btn btn-outline-success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#detailsModal"
+                        onclick="showDetails('Црвени Кралски Рози', 'Рози', '2.400 ден.', 'Класичен луксузен букет од свежи црвени рози за незаборавни романтични моменти.', 'https://images.pexels.com/photos/56866/garden-rose-red-pink-56866.jpeg?auto=compress&cs=tinysrgb&w=800')">
+                    Детали
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('Црвени Кралски Рози', 2400)">
+                    🛒 Додај
+                </button>
+                <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
             </div>
         </div>
     </div>
+</div>
+           <!-- Производ 8: Свадбен Бел Букет -->
+<div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+        <img src="https://i.pinimg.com/736x/1e/7c/92/1e7c92d2cfb31d835ffef9e637324244.jpg"
+             class="card-img-top w-100"
+             style="height: 220px; object-fit: cover; object-position: center;"
+             alt="Свадбен Бел Букет">
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-danger">Свадбени аранжмани</span>
+                <h5 class="text-success fw-bold mb-0">3.200 ден.</h5>
+            </div>
+            <h4 class="card-title fw-bold">Свадбен Бел Букет</h4>
+            <p class="card-text text-muted flex-grow-1">Рачно изработен невестински букет од бели рози и зеленило со свилена лента.</p>
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                <button type="button"
+                        class="btn btn-outline-success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#detailsModal"
+                        onclick="showDetails('Свадбен Бел Букет', 'Свадбени аранжмани', '3.200 ден.', 'Рачно изработен невестински букет од бели рози и зеленило со свилена лента.', this.closest('.card').querySelector('img').src)">
+                    Детали
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('Свадбен Бел Букет', 3200)">
+                    🛒 Додај
+                </button>
+                <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
+            </div>
+        </div>
+    </div>
+</div>
+            <!-- Производ 9: Ароматична Лаванда -->
+<div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+        <img src="https://i.pinimg.com/736x/94/a2/99/94a2999183e76ed2a46b72f0344a7dd7.jpg"
+             class="card-img-top w-100"
+             style="height: 220px; object-fit: cover; object-position: center;"
+             alt="Ароматична Лаванда">
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-info text-dark">Саксиско Цвеќе</span>
+                <h5 class="text-success fw-bold mb-0">950 ден.</h5>
+            </div>
+            <h4 class="card-title fw-bold">Ароматична Лаванда</h4>
+            <p class="card-text text-muted flex-grow-1">Мирисна лаванда во декоративна саксија, идеална за тераса или сончев прозорец.</p>
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                <button type="button"
+                        class="btn btn-outline-success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#detailsModal"
+                        onclick="showDetails('Ароматична Лаванда', 'Саксиско Цвеќе', '950 ден.', 'Мирисна лаванда во декоративна саксија, идеална за тераса или сончев прозорец.', this.closest('.card').querySelector('img').src)">
+                    Детали
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('Ароматична Лаванда', 950)">
+                    🛒 Додај
+                </button>
+                <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
+            </div>
+        </div>
+    </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <!-- Производ 10: Розови Градински Рози -->
+<div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+        <img src="https://i.pinimg.com/736x/9a/a4/87/9aa487ead5afb9bf775118e6e62349ba.jpg"
+             class="card-img-top w-100"
+             style="height: 220px; object-fit: cover; object-position: center;"
+             alt="Розови Градински Рози">
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-danger">Рози</span>
+                <h5 class="text-success fw-bold mb-0">1.950 ден.</h5>
+            </div>
+            <h4 class="card-title fw-bold">Розови Градински Рози</h4>
+            <p class="card-text text-muted flex-grow-1">Нежен аранжман од розови рози со суптилен мирис, совршен за роденден или изненадување.</p>
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                <button type="button"
+                        class="btn btn-outline-success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#detailsModal"
+                        onclick="showDetails('Розови Градински Рози', 'Рози', '1.950 ден.', 'Нежен аранжман од розови рози со суптилен мирис, совршен за роденден или изненадување.', this.closest('.card').querySelector('img').src)">
+                    Детали
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('Розови Градински Рози', 1950)">
+                    🛒 Додај
+                </button>
+                <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+           <!-- Производ 11: Жолти Сончеви Лалиња -->
+<div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+        <img src="https://i.pinimg.com/736x/49/10/21/491021fd938c7d353595439e1cf0a486.jpg"
+             class="card-img-top w-100"
+             style="height: 220px; object-fit: cover; object-position: center;"
+             alt="Жолти Сончеви Лалиња">
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-danger">Лалиња</span>
+                <h5 class="text-success fw-bold mb-0">1.350 ден.</h5>
+            </div>
+            <h4 class="card-title fw-bold">Жолти Сончеви Лалиња</h4>
+            <p class="card-text text-muted flex-grow-1">Свеж букет од светло-жолти лалиња што носат позитивна енергија и топлина.</p>
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                <button type="button"
+                        class="btn btn-outline-success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#detailsModal"
+                        onclick="showDetails('Жолти Сончеви Лалиња', 'Лалиња', '1.350 ден.', 'Свеж букет од светло-жолти лалиња што носат позитивна енергија и топлина.', this.closest('.card').querySelector('img').src)">
+                    Детали
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('Жолти Сончеви Лалиња', 1350)">
+                    🛒 Додај
+                </button>
+                <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <!-- Производ 12: Пролетен Полен Букет -->
+<div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm border-0">
+        <img src="https://i.pinimg.com/736x/ec/bc/b2/ecbcb2495e70618a2f28ea0aef52536b.jpg"
+             class="card-img-top w-100"
+             style="height: 220px; object-fit: cover; object-position: center;"
+             alt="Пролетен Полен Букет">
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-primary">Пролетна Колекција</span>
+                <h5 class="text-success fw-bold mb-0">1.450 ден.</h5>
+            </div>
+            <h4 class="card-title fw-bold">Пролетен Полен Букет</h4>
+            <p class="card-text text-muted flex-grow-1">Разигран букет од свежи пролетни цвеќиња во нежни нијанси, идеален за секоја пригода.</p>
+            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                <button type="button"
+                        class="btn btn-outline-success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#detailsModal"
+                        onclick="showDetails('Пролетен Полен Букет', 'Пролетна Колекција', '1.450 ден.', 'Разигран букет од свежи пролетни цвеќиња во нежни нијанси, идеален за секоја пригода.', this.closest('.card').querySelector('img').src)">
+                    Детали
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('Пролетен Полен Букет', 1450)">
+                    🛒 Додај
+                </button>
+                <a href="edit-product.html" class="btn btn-outline-warning admin-only d-none">✏️ Измени</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+        </div> <!-- Крај на <div class="row"> -->
+    </div>
+
+  <!-- Bootstrap Modal за Детали -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-info-circle"></i> Детали за производ</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <img id="detailsModalImage" src="" class="img-fluid rounded mb-3 shadow-sm bg-light" style="max-height: 360px; width: 100%; object-fit: contain; object-position: center;">
+                <h3 id="detailsModalName" class="fw-bold text-success mb-1"></h3>
+                <span id="detailsModalCategory" class="badge bg-danger mb-3"></span>
+                <h4 id="detailsModalPrice" class="text-primary fw-bold mb-3"></h4>
+                <p id="detailsModalDescription" class="text-muted border-top pt-3"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Затвори</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         function showDetails(name, category, price, description, imageUrl) {
             document.getElementById('detailsModalName').innerText = name;
@@ -245,72 +459,217 @@
             document.getElementById('detailsModalImage').src = imageUrl;
         }
 
-        // Вчитување и прикажување на производите
-async function loadProducts() {
-    try {
-        const response = await fetch('http://localhost:3000/api/products');
-        const products = await response.json();
-        
-        // Внимавај ID-то 'products-container' да се совпаѓа со <div> во твојот HTML
-        const container = document.getElementById('products-container'); 
-        if (!container) return;
-        
-        container.innerHTML = '';
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-count');
+            if (!badge) return;
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const totalQty = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+            badge.innerText = totalQty;
+        }
 
-        products.forEach(product => {
-            container.innerHTML += `
-                <div class="product-card">
-                    <img src="${product.imageUrl || 'https://via.placeholder.com/150'}" alt="${product.name}">
-                    <h3>${product.name}</h3>
-                    <p>Категорија: ${product.category}</p>
-                    <p>Цена: ${product.price} ден.</p>
-                    <p>Залиха: ${product.stock}</p>
-                </div>
-            `;
-        });
-    } catch (error) {
-        console.error('Грешка при вчитување производи:', error);
-    }
-}
+        // Единствена addToCart функција (работи и со објект и со name, price)
+        function addToCart(nameOrProduct, price) {
+            let productName;
+            let productPrice;
+            let productId = '66c9a3c00000000000000001';
 
-// Додавање нов производ преку форма
-document.addEventListener('DOMContentLoaded', () => {
-    loadProducts(); // Се повикува веднаш штом се вчита страницата
+            if (typeof nameOrProduct === 'object' && nameOrProduct !== null) {
+                productName = nameOrProduct.name;
+                productPrice = Number(nameOrProduct.price);
+                if (nameOrProduct._id) productId = nameOrProduct._id;
+            } else {
+                productName = nameOrProduct;
+                productPrice = Number(price);
+            }
 
-    const productForm = document.getElementById('add-product-form');
-    if (productForm) {
-        productForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const existingIndex = cart.findIndex(item => item.name === productName);
 
-            const newProduct = {
-                name: document.getElementById('name').value,
-                category: document.getElementById('category').value,
-                price: Number(document.getElementById('price').value),
-                stock: Number(document.getElementById('stock').value),
-                description: document.getElementById('description').value,
-                imageUrl: document.getElementById('imageUrl').value
+            if (existingIndex > -1) {
+                cart[existingIndex].quantity += 1;
+            } else {
+                cart.push({
+                    _id: productId,
+                    name: productName,
+                    price: productPrice,
+                    quantity: 1
+                });
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartBadge();
+            alert('"' + productName + '" е успешно додаден во кошничката!');
+        }
+
+        function filterProducts() {
+            const searchInput = document.getElementById('searchInput');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const container = document.getElementById('products-container');
+            if (!container) return;
+
+            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            const selectedCategory = categoryFilter ? categoryFilter.value.trim().toLowerCase() : '';
+
+            const categoryMap = {
+                lalinja: ['лалиња'],
+                svadbeni: ['свадбени аранжмани'],
+                saksiski: ['саксиско цвеќе', 'саксиско цвеќe'],
+                rozi: ['рози'],
+                proletni: ['пролетна колекција']
             };
 
-            try {
-                const response = await fetch('http://localhost:3000/api/products', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(newProduct)
-                });
+            const cards = container.querySelectorAll(':scope > .col-md-4');
+            let visibleCount = 0;
 
-                if (response.ok) {
-                    alert('Производот е успешно додаден!');
-                    productForm.reset();
-                    loadProducts(); // Освежи ја листата
-                } else {
-                    alert('Грешка при додавање производ.');
+            cards.forEach((cardCol) => {
+                const titleEl = cardCol.querySelector('.card-title');
+                const descEl = cardCol.querySelector('.card-text');
+                const badgeEl = cardCol.querySelector('.badge');
+
+                const titleText = (titleEl ? titleEl.innerText : '').toLowerCase();
+                const descText = (descEl ? descEl.innerText : '').toLowerCase();
+                const badgeText = (badgeEl ? badgeEl.innerText : '').trim().toLowerCase();
+
+                const matchesName = !query || titleText.includes(query) || descText.includes(query);
+
+                let matchesCategory = true;
+                if (selectedCategory) {
+                    const allowedLabels = categoryMap[selectedCategory] || [selectedCategory];
+                    matchesCategory = allowedLabels.includes(badgeText);
                 }
-            } catch (error) {
-                console.error('Грешка:', error);
+
+                if (matchesName && matchesCategory) {
+                    cardCol.classList.remove('d-none');
+                    visibleCount++;
+                } else {
+                    cardCol.classList.add('d-none');
+                }
+            });
+
+            let noResultsMsg = document.getElementById('noResultsMessage');
+            if (visibleCount === 0) {
+                if (!noResultsMsg) {
+                    noResultsMsg = document.createElement('div');
+                    noResultsMsg.id = 'noResultsMessage';
+                    noResultsMsg.className = 'col-12 text-center text-muted py-4';
+                    noResultsMsg.innerText = 'Не се пронајдени цвеќиња според избраниот критериум.';
+                    container.appendChild(noResultsMsg);
+                } else {
+                    noResultsMsg.classList.remove('d-none');
+                }
+            } else if (noResultsMsg) {
+                noResultsMsg.classList.add('d-none');
+            }
+        }
+
+        function updateNavbarByRole() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            const isAdmin = Boolean(user && String(user.role).toLowerCase() === 'admin');
+
+            const adminAddProductItem = document.getElementById('adminAddProductItem');
+            const loginNavItem = document.getElementById('loginNavItem');
+            const registerNavItem = document.getElementById('registerNavItem');
+            const userGreetingItem = document.getElementById('userGreetingItem');
+            const logoutNavItem = document.getElementById('logoutNavItem');
+            const navbarUserName = document.getElementById('navbarUserName');
+            const cartNavItem = document.getElementById('cartNavItem');
+
+            // Прикажи или сокриј ги сите копчиња со класа .admin-only
+            const adminButtons = document.querySelectorAll('.admin-only');
+            adminButtons.forEach((btn) => {
+                if (isAdmin) {
+                    btn.classList.remove('d-none');
+                } else {
+                    btn.classList.add('d-none');
+                }
+            });
+
+            if (user) {
+                if (loginNavItem) loginNavItem.classList.add('d-none');
+                if (registerNavItem) registerNavItem.classList.add('d-none');
+                if (userGreetingItem) userGreetingItem.classList.remove('d-none');
+                if (logoutNavItem) logoutNavItem.classList.remove('d-none');
+
+                const displayName = user.name || user.username || '';
+
+                if (isAdmin) {
+                    if (navbarUserName) navbarUserName.innerText = `Админ: ${displayName}`;
+                    if (adminAddProductItem) adminAddProductItem.classList.remove('d-none');
+                    if (cartNavItem) cartNavItem.classList.add('d-none');
+                } else {
+                    if (navbarUserName) navbarUserName.innerText = `Здраво, ${displayName}`;
+                    if (adminAddProductItem) adminAddProductItem.classList.add('d-none');
+                    if (cartNavItem) cartNavItem.classList.remove('d-none');
+                }
+            } else {
+                if (loginNavItem) loginNavItem.classList.remove('d-none');
+                if (registerNavItem) registerNavItem.classList.remove('d-none');
+                if (userGreetingItem) userGreetingItem.classList.add('d-none');
+                if (logoutNavItem) logoutNavItem.classList.add('d-none');
+                if (adminAddProductItem) adminAddProductItem.classList.add('d-none');
+                if (cartNavItem) cartNavItem.classList.remove('d-none');
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateNavbarByRole();
+            updateCartBadge();
+
+            const searchInput = document.getElementById('searchInput');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const searchBtn = document.getElementById('searchBtn');
+            const filterForm = document.getElementById('filterForm');
+
+            if (searchBtn) searchBtn.addEventListener('click', filterProducts);
+            if (searchInput) searchInput.addEventListener('input', filterProducts);
+            if (categoryFilter) categoryFilter.addEventListener('change', filterProducts);
+            if (filterForm) {
+                filterForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    filterProducts();
+                });
+            }
+
+            // Додавање нов производ преку форма
+            const productForm = document.getElementById('add-product-form');
+
+            if (productForm) {
+                productForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+
+                    const newProduct = {
+                        name: document.getElementById('name').value,
+                        category: document.getElementById('category').value,
+                        price: Number(document.getElementById('price').value),
+                        stock: Number(document.getElementById('stock').value),
+                        description: document.getElementById('description').value,
+                        imageUrl: document.getElementById('imageUrl').value
+                    };
+
+                    try {
+                        const response = await fetch('http://localhost:5000/api/products', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(newProduct)
+                        });
+
+                        if (response.ok) {
+                            alert('Производот е успешно додаден!');
+                            productForm.reset();
+                        } else {
+                            alert('Грешка при додавање производ.');
+                        }
+                    } catch (error) {
+                        console.error('Грешка:', error);
+                    }
+                });
             }
         });
-    }
-});
     </script>
 
 </body>
