@@ -1,15 +1,5 @@
 const express = require('express');
 const mongoose = require('mongoose');
-<<<<<<< HEAD
-const swaggerUi = require('swagger-ui-express');
-const path = require('path');
-
-const app = express();
-app.use(express.json());
-app.use(express.static('.'));
-
-// --- MONGOOSE MODELS ---
-=======
 const path = require('path');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
@@ -27,7 +17,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname)));
 
 // --- 5 КОЛЕКЦИИ (МОДЕЛИ) ---
->>>>>>> 12fc5050e394223ce9f15b9518b9b0d5038155f4
 const Product = mongoose.models.Product || mongoose.model('Product', new mongoose.Schema({
     name: { type: String, required: true },
     category: { type: String, required: true },
@@ -67,7 +56,6 @@ const Review = mongoose.models.Review || mongoose.model('Review', new mongoose.S
     rating: { type: Number, required: true, min: 1, max: 5 }
 }));
 
-<<<<<<< HEAD
 // --- SWAGGER CONFIGURATION ---
 const swaggerDocument = {
     openapi: '3.0.0',
@@ -313,7 +301,7 @@ app.post('/api/login', async (req, res) => {
                 email: user.email,
                 role: user.role
             }
-=======
+
 // --- SWAGGER КОНФИГУРАЦИЈА ---
 const swaggerDocument = {
   openapi: "3.0.0",
@@ -701,7 +689,6 @@ app.get('/api/convert-price/:amount', async (req, res) => {
     }
 });
 
-<<<<<<< HEAD
 // --- DATABASE SEEDING / CLEANUP ---
 app.post('/db', async (req, res) => {
     try {
@@ -776,7 +763,7 @@ mongoose.connect(MONGO_URI)
         app.listen(PORT, () => console.log(`Серверот работи на http://localhost:${PORT}/api-docs`));
     })
     .catch(err => console.error('Грешка со базата:', err));
-=======
+
 // HTML STRANICI
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/login', (req, res) => res.sendFile(path.join(__dirname, 'login.html')));
@@ -785,4 +772,3 @@ app.get('/add-product', (req, res) => res.sendFile(path.join(__dirname, 'add-pro
 app.get('/edit-product', (req, res) => res.sendFile(path.join(__dirname, 'edit-product.html')));
 
 app.listen(PORT, () => console.log(`Серверот е активен на: http://localhost:${PORT}`));
->>>>>>> 12fc5050e394223ce9f15b9518b9b0d5038155f4
